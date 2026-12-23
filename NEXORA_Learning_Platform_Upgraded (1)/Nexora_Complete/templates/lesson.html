@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} — {{ course.title }} | NEXORA{% endblock %}
+{% block content %}
+<section class="container detail-wrap">
+  <a class="text-link" href="{{ url_for('course', cid=course.id) }}">← Back to {{ course.title }}</a>
+  <div class="row g-5 mt-2 align-items-start">
+    <main class="col-lg-8">
+      <span class="eyebrow">LESSON {{ lesson.number }} OF {{ total }} · {{ course.level }}</span>
+      <h1>{{ lesson.title }}</h1>
+      <p class="lead-copy">{{ lesson.intro }}</p>
+      <div class="detail-box">
+        <span class="eyebrow">LEARNING OBJECTIVES</span>
+        <ul>{% for item in lesson.objectives %}<li class="mb-2">{{ item }}</li>{% endfor %}</ul>
+      </div>
+      <div class="detail-box">
+        <span class="eyebrow">LESSON NOTES</span>
+        {% for heading, paragraphs in lesson.sections %}
+          <h2 class="h4 mt-3">{{ heading }}</h2>
+          {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        {% endfor %}
+      </div>
+      <div class="detail-box">
+        <span class="eyebrow">TRY IT YOURSELF</span>
+        <h2 class="h4">{{ lesson.practice_title }}</h2>
+        <p>{{ lesson.practice }}</p>
+        {% if lesson.example %}<pre class="p-3 bg-light rounded"><code>{{ lesson.example }}</code></pre>{% endif %}
+      </div>
+      <div class="detail-box">
+        <span class="eyebrow">QUICK CHECK</span>
+        <h2 class="h4">{{ lesson.question }}</h2>
+        <details><summary class="text-link">Show answer and explanation</summary><p class="mt-3">{{ lesson.answer }}</p></details>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-5">
+        {% if lesson.number > 1 %}<a class="btn btn-outline-dark" href="{{ url_for('lesson', cid=course.id, idx=lesson.number-2) }}">Previous lesson</a>{% endif %}
+        {% if lesson.number < total %}<a class="btn btn-violet" href="{{ url_for('lesson', cid=course.id, idx=lesson.number) }}">Next lesson →</a>{% else %}<a class="btn btn-violet" href="{{ url_for('course', cid=course.id) }}">Back to course</a>{% endif %}
+      </div>
+    </main>
+    <aside class="col-lg-4 course-sticky">
+      <div class="detail-box">
+        <span class="eyebrow">YOUR COURSE</span><h3>{{ course.title }}</h3>
+        <p class="text-secondary">{{ lesson.number }} / {{ total }} lessons</p>
+        <div class="progress mb-3" role="progressbar" aria-label="Course progress" aria-valuenow="{{ completed }}" aria-valuemin="0" aria-valuemax="{{ total }}"><div class="progress-bar" style="width: {{ (completed / total * 100)|round }}%"></div></div>
+        <form method="post" action="{{ url_for('complete_lesson', cid=course.id, idx=lesson.number-1) }}">
+          <button class="btn btn-violet w-100" {% if is_complete %}disabled{% endif %}>{% if is_complete %}✓ Lesson completed{% else %}Mark lesson complete{% endif %}</button>
+        </form>
+        <a class="btn btn-outline-dark w-100 mt-2" href="{{ course.docs }}" target="_blank" rel="noopener">Official documentation ↗</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
